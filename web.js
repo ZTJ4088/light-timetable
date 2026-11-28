@@ -99,8 +99,8 @@ document.addEventListener('click',async event=>{
           if(item.types.includes('text/html')){html=await (await item.getType('text/html')).text();break;}
           if(item.types.includes('text/plain'))text=await (await item.getType('text/plain')).text();
         }
-        if(html){status.textContent='已读取，正在识别…';parsePastedHtml(html);}
-        else if(text&&/^\s*[{[]/.test(text)){window.receiveImport(validateWebImport(text));}
+        if(text&&/^\s*\{/.test(text)){window.receiveImport(validateWebImport(text));}
+        else if(html){status.textContent='已读取，正在识别…';parsePastedHtml(html);}
         else if(text)throw Error('剪贴板里只有文字，请回课表页用“全选 → 拷贝”');
         else throw Error('剪贴板是空的，请先复制课表页面');
       }catch(e){
@@ -128,8 +128,8 @@ document.addEventListener('paste',event=>{
   const html=event.clipboardData?event.clipboardData.getData('text/html'):'';
   const text=event.clipboardData?event.clipboardData.getData('text/plain'):'';
   try{
-    if(html){parsePastedHtml(html);}
-    else if(text&&/^\s*[{[]/.test(text)){window.receiveImport(validateWebImport(text));}
+    if(text&&/^\s*\{/.test(text)){window.receiveImport(validateWebImport(text));}
+    else if(html){parsePastedHtml(html);}
     else throw Error('没有读到网页内容，请回课表页长按 → 全选 → 拷贝，再回来粘贴');
   }catch(e){const status=$('web-paste-status');if(status)status.textContent=e.message;notify(e.message);}
 });

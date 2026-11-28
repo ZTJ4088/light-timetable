@@ -32,19 +32,22 @@
     return el.closest('p') || el.parentElement || el;
   }
 
-  function fieldByTitle(block, title) {
+  function fieldByTitle(block, title, preferSelf) {
     let el = null;
     try {
       el = block.querySelector('[title="' + title + '"]');
     } catch (_) {}
     if (!el) return '';
+    const own = textOf(el);
     const holder = parentOf(el);
-    let value = textOf(holder);
-    value = value.replace(new RegExp('^(?:' + title + ')\\s*[:：]?\\s*'), '');
-    // ZFSoft puts the value in a <font> after the label; drop a leading label span.
+    // "节/周" and "周次" usually contain the value themselves; "教师" often has the value in a sibling.
+    let value = preferSelf && own ? own : textOf(holder);
+    if (!value) value = own;
     const label = compact(el.textContent);
-    // Only strip a label prefix; never strip the whole value (some pages put the value inside the label span).
-    if (label && value.startsWith(label) && value.length > label.length) value = value.slice(label.length).trim();
+    if (label && value.startsWith(label) && value.length > label.length && /[:：]$/.test(label)) {
+      value = value.slice(label.length).trim();
+    }
+    value = value.replace(new RegExp('^(?:' + title + ')\\s*[:：]?\\s*'), '');
     return compact(value);
   }
 
@@ -92,7 +95,13 @@
 
   function courseName(block, td) {
     let name = compact(block.getAttribute && block.getAttribute('data-course-name'));
-    if (!name) name = stripName(textOf(block.querySelector('.title, .course-title, .kcmc, span font, u')));
+    if (!name) name = stripName(textOf(block.querySelector('[title="课程"] font, [title="课程名称"] font')));
+    if (!name) name = stripName(textOf(block.querySelector('.title, .course-title, .kcmc, u')));
+    if (!name) {
+      const spanText = stripName(textOf(block.querySelector('span font')));
+      // Do not mistake the "(1-2节)1-16周" label for the course name.
+      if (spanText && !/^\s*[（(]?\d+\s*[-~～]/.test(spanText) && !/^\s*\d[\d,，、\-~～\s]*周/.test(spanText)) name = spanText;
+    }
     if (!name) {
       name = stripName(ownTitleField(block, ['课程', '课程名称']));
     }
@@ -106,12 +115,12 @@
 
   function parseBlock(block, td, day, section, span) {
     const combined = ownTitleField(block, ['节/周']) || '';
-    const sectionWeekText = fieldByTitle(block, '节/周') || combined;
-    let weeks = normalizeWeeks(fieldByTitle(block, '周次') || ownTitleField(block, ['周次', '周数']));
+    const sectionWeekText = fieldByTitle(block, '节/周', true) || combined;
+    let weeks = normalizeWeeks(fieldByTitle(block, '周次', true) || ownTitleField(block, ['周次', '周数']));
     if (!weeks && sectionWeekText) weeks = normalizeWeeks(sectionWeekText);
     if (!weeks) weeks = weeksFromText(textOf(block));
 
-    let sectionText = sectionWeekText || fieldByTitle(block, '节次') || ownTitleField(block, ['节次', '节']);
+    let sectionText = sectionWeekText || fieldByTitle(block, '节次', true) || ownTitleField(block, ['节次', '节']);
     if (!sectionText) {
       const m = textOf(block).match(/[（(]?\s*(?:第)?\s*\d{1,2}\s*[-~～至]\s*\d{1,2}\s*节/);
       if (m) sectionText = m[0];
