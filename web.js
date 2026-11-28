@@ -12,7 +12,13 @@ renderSchedule=function(){
 };
 renderImportPage=function(){
   return renderHeader('导入课表','在这台手机上完成，无需安卓中转')+`<div class="content">
-    <section class="card"><span class="pill">推荐 · 不用设置快捷指令</span><h2 style="margin-top:16px">复制课表，粘贴进来</h2>
+    <section class="card"><span class="pill">最省事 · 有 PDF 就用这个</span><h2 style="margin-top:16px">导入学校导出的 PDF</h2>
+      <p>在教务系统把学期课表导出为 PDF，然后在这里选择文件。不用快捷指令，也不用复制页面。</p>
+      <label class="primary full" for="pdf-file">选择 PDF 课表</label>
+      <input id="pdf-file" class="file-input" type="file" accept="application/pdf,.pdf">
+      <p id="pdf-status" class="help" role="status"></p>
+    </section>
+    <section class="card"><span class="pill">推荐 · 没有 PDF 时</span><h2 style="margin-top:16px">复制课表，粘贴进来</h2>
       <div class="steps">
         <div class="step"><div><b>在 Safari 打开学期课表</b><p>登录后进入“学生课表查询”，选好学年、学期，点击查询。</p></div></div>
         <div class="step"><div><b>长按页面 → 全选 → 拷贝</b><p>在课表页空白处长按，点“全选”，再点“拷贝”。</p></div></div>
@@ -90,6 +96,7 @@ document.addEventListener('click',async event=>{
       try{await navigator.clipboard.writeText($('shortcut-code').value);$('shortcut-status').textContent='代码已复制，去快捷指令中粘贴即可。';}
       catch{ $('shortcut-code').focus();$('shortcut-code').select();$('shortcut-code').setSelectionRange(0,$('shortcut-code').value.length);$('shortcut-status').textContent='请长按代码，选择“全选”后“拷贝”。';}
     }
+    else if(action==='pick-pdf'){const input=$('pdf-file');if(input)input.click();}
     else if(action==='read-clipboard'){
       const status=$('web-paste-status');status.textContent='正在读取剪贴板…';
       try{
@@ -120,6 +127,27 @@ document.addEventListener('click',async event=>{
     }
     else if(action==='retry-offline')await prepareOffline();
   }catch(e){if($('web-import-error'))$('web-import-error').textContent=e.message;else notify(e.message);}
+});
+document.addEventListener('change',async event=>{
+  if(event.target.id!=='pdf-file')return;
+  const file=event.target.files&&event.target.files[0];
+  if(!file)return;
+  const status=$('pdf-status');
+  status.textContent='正在读取 PDF…';
+  try{
+    if(!window.LightPdfImport)throw Error('PDF 导入工具没有加载，请刷新页面后重试');
+    if(file.size>8*1024*1024)throw Error('PDF 太大，请只导出课表页');
+    const buffer=await file.arrayBuffer();
+    const value=await window.LightPdfImport.parse(buffer);
+    if(value.error)throw Error(value.error);
+    if(!value.courses||!value.courses.length)throw Error('PDF 里没有读到课程');
+    status.textContent='识别到 '+value.courses.length+' 条上课安排，正在打开核对页…';
+    window.receiveImport(value);
+  }catch(e){
+    status.textContent=e.message+'。也可以试试下面的“复制页面 → 粘贴”。';
+  }finally{
+    event.target.value='';
+  }
 });
 document.addEventListener('paste',event=>{
   const box=event.target&&event.target.closest?event.target.closest('#web-paste-box'):null;
