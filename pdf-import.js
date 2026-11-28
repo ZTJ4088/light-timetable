@@ -190,7 +190,7 @@
           weeks,
           start: +m[1],
           end: +m[2],
-          location: compact(location),
+          location: compact(location).replace(/\(\d+人\)/g, ''),
           teacher: compact(teacher),
         });
       }
