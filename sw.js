@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='light-timetable-web-40a0c2796cc23cad';
-const FILES=["app.css","app.js","core.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","shortcut-import.js","web.css","web.js","wechat-contact.jpg"];
+const CACHE='light-timetable-web-721aee460ace387b';
+const FILES=["app.css","app.js","core.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","paste-import.js","shortcut-import.js","web.css","web.js","wechat-contact.jpg"];
 const urls=FILES.map(file=>new URL(file,self.registration.scope).href);
 const indexURL=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{

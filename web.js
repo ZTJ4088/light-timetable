@@ -12,21 +12,22 @@ renderSchedule=function(){
 };
 renderImportPage=function(){
   return renderHeader('导入课表','在这台手机上完成，无需安卓中转')+`<div class="content">
-    <section class="card"><span class="pill">首次设置一次</span><h2 style="margin-top:16px">登录后，带回你的课表</h2>
+    <section class="card"><span class="pill">推荐 · 不用设置快捷指令</span><h2 style="margin-top:16px">复制课表，粘贴进来</h2>
       <div class="steps">
-        <div class="step"><div><b>准备“读取课表”快捷指令</b><p>首次按下面的说明设置，以后可以重复使用。</p></div></div>
-        <div class="step"><div><b>在 Safari 打开学期课表</b><p>自行登录、完成验证码。进入学生课表查询，选择学年、学期和“学期课表”，点击查询。</p></div></div>
-        <div class="step"><div><b>分享，读取，再回来粘贴</b><p>在 Safari 的分享菜单运行“读取课表”。回到主屏幕上的轻课表，粘贴结果并核对。</p></div></div>
+        <div class="step"><div><b>在 Safari 打开学期课表</b><p>登录后进入“学生课表查询”，选好学年、学期，点击查询。</p></div></div>
+        <div class="step"><div><b>长按页面 → 全选 → 拷贝</b><p>在课表页空白处长按，点“全选”，再点“拷贝”。</p></div></div>
+        <div class="step"><div><b>回到这里粘贴</b><p>点下面的按钮；没反应就长按虚线框，选择“粘贴”。</p></div></div>
       </div>
-      <button class="secondary full" data-web="setup">首次设置导入工具</button>
-      <a class="primary full" href="${S.SCHOOL_URL}" target="_blank" rel="noopener noreferrer">打开学校教务系统</a>
-      <p class="help">若在 App 内浏览器打开，请转到 Safari 后使用快捷指令。</p>
+      <button class="primary full" data-web="read-clipboard">从剪贴板导入</button>
+      <div id="web-paste-box" class="paste-box" contenteditable="true" role="textbox" aria-label="粘贴学校课表页面" data-placeholder="也可以长按这里 → 粘贴"></div>
+      <p id="web-paste-status" class="help" role="status"></p>
     </section>
-    <section class="card"><h3>粘贴读取结果</h3><p>运行快捷指令后，结果会复制到剪贴板。允许粘贴，或在输入框内长按粘贴。</p>
+    <section class="card"><span class="pill">方法二 · 快捷指令</span><h3 style="margin-top:12px">粘贴读取结果</h3><p>已经设置过“读取课表”快捷指令的话，运行后把结果粘贴到这里。</p>
       <label class="form-field"><span>课表内容</span><textarea id="web-import-text" placeholder="在这里粘贴读取结果" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
       <div id="web-import-error" class="error" role="alert"></div>
       <div class="button-row"><button class="secondary" data-web="paste">从剪贴板粘贴</button><button class="primary" data-web="review">识别并核对</button></div>
     </section>
+    <section class="card"><h3>还没有快捷指令？</h3><p>上面的“复制页面 → 粘贴”通常够用。识别不了时，再按说明设置一次快捷指令作为备用。</p><button class="secondary full" data-web="setup">设置“读取课表”快捷指令</button><a class="primary full" href="${S.SCHOOL_URL}" target="_blank" rel="noopener noreferrer">打开学校教务系统</a><p class="help">若在 App 内浏览器打开，请转到 Safari。</p></section>
     <section class="card"><h3>确认后保存到这台手机</h3><p>保留分段周次、单双周和节次。学校调课后，重新读取并导入。</p><p>轻课表不收集教务账号、密码和验证码。课表保存在当前浏览器或主屏幕 App 的本地空间，清除网站数据会丢失课表。</p><p>建议先添加到主屏幕，再从主屏幕打开并导入，以后都从同一入口使用。</p>${offlineNote()}${state.lastImportedAt?'<p>上次导入：'+esc(new Date(state.lastImportedAt).toLocaleString())+'</p>':''}</section>
   </div>`;
 };
@@ -55,6 +56,14 @@ async function setupGuide(){
     $('shortcut-status').textContent='代码已就绪。它只读取当前学校页面的课表，不读取登录密码。';
   }catch(e){if($('shortcut-status'))$('shortcut-status').textContent=e.message;}
 }
+function parsePastedHtml(html){
+  if(!window.LightPasteImport)throw Error('导入工具没有加载，请刷新页面后重试');
+  const value=window.LightPasteImport.parse(html);
+  if(value.error)throw Error(value.error);
+  if(!value.courses||!value.courses.length)throw Error('没有识别到课程，请确认复制的是“学期课表”页面');
+  $('web-paste-status').textContent='识别到 '+value.courses.length+' 条上课安排，正在打开核对页…';
+  window.receiveImport(value);
+}
 function validateWebImport(text){
   if(!text.trim())throw Error('请先粘贴快捷指令读取的结果');
   if(text.length>2_000_000)throw Error('内容过大，请只粘贴课表读取结果');
@@ -81,15 +90,48 @@ document.addEventListener('click',async event=>{
       try{await navigator.clipboard.writeText($('shortcut-code').value);$('shortcut-status').textContent='代码已复制，去快捷指令中粘贴即可。';}
       catch{ $('shortcut-code').focus();$('shortcut-code').select();$('shortcut-code').setSelectionRange(0,$('shortcut-code').value.length);$('shortcut-status').textContent='请长按代码，选择“全选”后“拷贝”。';}
     }
+    else if(action==='read-clipboard'){
+      const status=$('web-paste-status');status.textContent='正在读取剪贴板…';
+      try{
+        if(!navigator.clipboard||!navigator.clipboard.read)throw Error('当前浏览器不支持直接读取剪贴板');
+        const items=await navigator.clipboard.read();let html='',text='';
+        for(const item of items){
+          if(item.types.includes('text/html')){html=await (await item.getType('text/html')).text();break;}
+          if(item.types.includes('text/plain'))text=await (await item.getType('text/plain')).text();
+        }
+        if(html){status.textContent='已读取，正在识别…';parsePastedHtml(html);}
+        else if(text&&/^\s*[{[]/.test(text)){window.receiveImport(validateWebImport(text));}
+        else if(text)throw Error('剪贴板里只有文字，请回课表页用“全选 → 拷贝”');
+        else throw Error('剪贴板是空的，请先复制课表页面');
+      }catch(e){
+        status.textContent=e.message+'。也可以长按下面的虚线框，选择“粘贴”。';
+        const box=$('web-paste-box');if(box){box.focus();box.scrollIntoView({block:'center',behavior:'smooth'});}
+      }
+    }
     else if(action==='paste'){
       try{$('web-import-text').value=await navigator.clipboard.readText();$('web-import-error').textContent='';}
       catch{$('web-import-text').focus();$('web-import-error').textContent='请在输入框内长按，选择“粘贴”。';}
+    }
+    else if(action==='focus-paste'){
+      const box=$('web-paste-box');if(box){box.focus();box.scrollIntoView({block:'center',behavior:'smooth'});}$('web-paste-status').textContent='长按上面的虚线框，选择“粘贴”。';
     }
     else if(action==='review'){
       $('web-import-error').textContent='';const value=validateWebImport($('web-import-text').value);window.receiveImport(value);
     }
     else if(action==='retry-offline')await prepareOffline();
   }catch(e){if($('web-import-error'))$('web-import-error').textContent=e.message;else notify(e.message);}
+});
+document.addEventListener('paste',event=>{
+  const box=event.target&&event.target.closest?event.target.closest('#web-paste-box'):null;
+  if(!box)return;
+  event.preventDefault();
+  const html=event.clipboardData?event.clipboardData.getData('text/html'):'';
+  const text=event.clipboardData?event.clipboardData.getData('text/plain'):'';
+  try{
+    if(html){parsePastedHtml(html);}
+    else if(text&&/^\s*[{[]/.test(text)){window.receiveImport(validateWebImport(text));}
+    else throw Error('没有读到网页内容，请回课表页长按 → 全选 → 拷贝，再回来粘贴');
+  }catch(e){const status=$('web-paste-status');if(status)status.textContent=e.message;notify(e.message);}
 });
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 function refreshOffline(){document.querySelectorAll('[data-offline-status]').forEach(el=>el.textContent=offlineText());}

@@ -160,7 +160,7 @@ function openImportReview() {
   if(maxPeriod>state.periods.length) html+=`<div class="notice">课表包含第 ${maxPeriod} 节，当前作息只有 ${state.periods.length} 节。请先增加节数。<button class="small-link" data-act="import-periods">调整作息</button></div>`;
   html+=field('学期名称','import-name',pendingImport.termLabel||state.semesterName)+field('第 1 周开始日期（开学日期）','import-start',state.semesterStart,'date')+'<p class="help">请选择实际开学日期，可以是任意星期几。开学当天算第 1 周，从下一个周一进入第 2 周；首周开学前不显示课程。</p>'+field('学期总周数','import-count',Math.max(state.totalWeeks,maxWeek),'number','min="1" max="60"');
   if(state.courses.length) html+='<label class="checkbox-row"><input type="checkbox" id="keep-manual" checked>保留手动添加和修改的课程</label><p class="help">本次导入更新原教务课程；导入前的完整课表会自动备份一次，可在设置中恢复。</p>';
-  html+='<div class="section-title">导入前核对</div>'+pendingImport.courses.map(c=>`<div class="course-item"><b>${esc(c.name)}</b><small>${days[c.day-1]} · 第 ${c.start}–${c.end} 节 · ${esc(c.location)}<br>${esc(S.formatWeeks(c.weeks))} 周${c.teacher?' · '+esc(c.teacher):''}</small></div>`).join('');
+  html+='<details class="import-details"><summary>查看识别到的 '+pendingImport.courses.length+' 条课程</summary>'+pendingImport.courses.map(c=>`<div class="course-item"><b>${esc(c.name)}</b><small>${days[c.day-1]} · 第 ${c.start}–${c.end} 节 · ${esc(c.location)}<br>${esc(S.formatWeeks(c.weeks))} 周${c.teacher?' · '+esc(c.teacher):''}</small></div>`).join('')+'</details>';
   sheet('确认导入',html,`<button class="primary" data-act="confirm-import" ${maxPeriod>state.periods.length?'disabled':''}>确认并生成周课表</button>`,'review');
 }
 document.addEventListener('click',event=>{

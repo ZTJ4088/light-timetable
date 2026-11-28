@@ -18,4 +18,9 @@ textarea{display:block;width:100%;min-height:120px;padding:12px;border:1px solid
 .web-version{font-size:12px;font-weight:400;color:var(--muted)}
 .page{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .sheet{max-height:calc(95dvh - env(safe-area-inset-top))}
+.paste-box{border:1.5px dashed #c9c5e8;border-radius:14px;min-height:72px;padding:14px;margin:12px 0 6px;color:var(--muted);font-size:14px;line-height:1.6;background:#faf9ff;overflow:auto;max-height:140px;outline:none;word-break:break-word}
+.paste-box:empty::before{content:attr(data-placeholder);color:#9a96b0}
+.paste-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(98,86,207,.1)}
+.import-details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.import-details summary{cursor:pointer;color:var(--accent);font-weight:600;padding:8px 0;font-size:14px}
 @media(min-width:650px){.day-head,.schedule-grid{grid-template-columns:52px repeat(7,minmax(0,1fr))}}
