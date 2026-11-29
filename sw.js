@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='light-timetable-web-4d6a0efb7168e53a';
-const FILES=["app.css","app.js","core.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","paste-import.js","pdf-import.js","shortcut-import.js","web.css","web.js","wechat-contact.jpg"];
+const CACHE='light-timetable-web-c04fcf8f4916d04f';
+const FILES=["app.css","app.js","core.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","pdf-import.js","web.css","web.js","wechat-contact.jpg"];
 const urls=FILES.map(file=>new URL(file,self.registration.scope).href);
 const indexURL=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -22,6 +22,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(key)||fetch(event.request);})());
 });
 self.addEventListener('message',event=>{
+  if(event.data?.type==='APPLY_UPDATE'){event.waitUntil(self.skipWaiting());return;}
   if(event.data?.type!=='CHECK_OFFLINE')return;
   event.waitUntil((async()=>{const cache=await caches.open(CACHE);const found=await Promise.all(urls.map(url=>cache.match(url)));event.ports[0]?.postMessage({type:'OFFLINE_READY',ready:found.every(Boolean)});})());
 });

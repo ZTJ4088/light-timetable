@@ -12,7 +12,7 @@
 
   async function defaultInflate(bytes) {
     if (typeof DecompressionStream === 'undefined') {
-      throw Error('当前 Safari 版本不支持直接读 PDF，请升级 iOS，或改用“复制页面 → 粘贴”');
+      throw Error('当前浏览器不支持 PDF 解压，请更新系统或浏览器后重试');
     }
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
     return new Uint8Array(await new Response(stream).arrayBuffer());
@@ -224,8 +224,11 @@
   }
 
   async function parse(buffer, deps) {
+    const bytes = new Uint8Array(buffer);
+    if(latin1(bytes.subarray(0,5))!=='%PDF-')return {error:'所选文件不是有效的 PDF，请重新选择教务系统导出的课表。'};
+    if(!(deps && deps.inflate) && typeof DecompressionStream === 'undefined')return {error:'当前浏览器不支持 PDF 解压，请更新系统或浏览器后重试。'};
     const runs = await extractRuns(buffer, deps);
-    if (!runs.length) return { error: '这个 PDF 没有可读取的文字层，可能是扫描件。请改用“复制页面 → 粘贴”。' };
+    if (!runs.length) return { error: '没有读取到支持的 PDF 文字内容。请使用教务系统直接导出的文字版课表 PDF，截图、扫描件或其他排版可能无法识别。' };
     return parseRuns(runs);
   }
 

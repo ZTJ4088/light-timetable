@@ -91,9 +91,7 @@ function renderSchedule() {
   html+='<p class="empty-note">'+(count?'点击课程查看详情 · 左右滑动切换周次':'这一周暂时没有课程')+'</p>';
   return html;
 }
-function renderImportPage() {
-  return renderHeader('导入课表','柳州职业技术大学 · 教务系统')+`<div class="content"><section class="card"><span class="pill">由你完成登录</span><h2 style="margin-top:17px">学期课表，变成每一周</h2><div class="steps"><div class="step"><div><b>登录学校教务系统</b><p>自行输入账号、密码，完成滑动或短信验证。</p></div></div><div class="step"><div><b>打开学期课表</b><p>进入学生课表查询，选好学年、学期，并切换为“学期课表”。</p></div></div><div class="step"><div><b>点击右上角“导入”</b><p>核对识别结果，确认开学日期，保存到手机。</p></div></div></div><button class="primary full" data-act="open-school">打开教务系统</button><p class="url">${S.SCHOOL_URL}</p></section><section class="card"><h3>导入一次，离线也能看</h3><p>周次、单双周和节次会保留。学校调课后，再到这里重新导入。</p><p>登录信息仅留在本机教务网页中。课表保存在此设备，卸载应用会删除本地数据。</p>${state.lastImportedAt?`<p>上次导入：${esc(new Date(state.lastImportedAt).toLocaleString())}</p>`:''}</section></div>`;
-}
+function renderImportPage() { return renderHeader('导入课表','学期课表 PDF'); }
 function renderSettings() {
   return renderHeader('设置','把课表调成你习惯的样子')+`<div class="content"><div class="section-title">课表与作息</div><section class="card" style="padding:2px 18px"><button class="setting-button" data-act="semester"><div><b>学期与周次</b><span>${state.semesterStart?esc(state.semesterStart)+' 起 · '+state.totalWeeks+' 周':'设置开学日期'}</span></div><i>›</i></button><button class="setting-button" data-act="periods"><div><b>作息时间</b><span>每天 ${state.periods.length} 节 · 上下课时间、课间与分组</span></div><i>›</i></button><button class="setting-button" data-act="manage"><div><b>管理全部课程</b><span>${state.courses.length} 条上课安排 · 添加、修改与删除</span></div><i>›</i></button></section>${state.backup?'<div class="section-title">导入备份</div><section class="card"><h3>恢复上次导入前的课表</h3><p>会恢复当时的课程、学期和作息设置，并替换当前内容。</p><button class="secondary full" data-act="restore">查看恢复选项</button></section>':''}<section class="card"><h3>轻课表 <small>0.1.2 试用版</small></h3><p class="usage-notice">仅供查阅课表，非商用</p><p>先把每一周的课程安排好。所有修改保存到本机，查看课表无需联网。</p></section><section class="card contact-card"><h3>如果有修改建议，请联系我</h3><p>欢迎通过微信提出你的建议。</p><button class="contact-qr" data-act="contact" aria-label="放大微信联系二维码"><img src="wechat-contact.jpg" alt="微信联系二维码" width="685" height="682"></button><button class="small-link" data-act="contact">点击放大二维码</button><p>可截图后，在微信“扫一扫”中从相册识别。</p></section></div>`;
 }
@@ -146,7 +144,7 @@ window.receiveImport=function(value) {
     if(raw.error) throw Error(raw.error);
     const rejected=[];
     const parsed=(raw.courses||[]).flatMap(c=>{try{return [S.normalizeCourse({...c,source:'import'})];}catch(e){rejected.push((c.name||'未命名课程')+'：'+e.message);return [];}});
-    if(!parsed.length) throw Error('没有识别到可用课程。请确认已进入“学期课表”，并点击查询。');
+    if(!parsed.length) throw Error('没有识别到可用课程，请选择教务系统导出的学期课表 PDF。');
     pendingImport={...raw,courses:S.mergeSessions(parsed),warnings:[...(raw.warnings||[]),...rejected]};
     tab='schedule';render();openImportReview();
   } catch(e) { notify(e.message); }
@@ -173,7 +171,7 @@ document.addEventListener('click',event=>{
     else if(act==='weeks')openWeeks();
     else if(act==='pick-week'){week=+button.dataset.week;closeSheet();render();}
     else if(act==='current-week'){week=clampWeek(currentWeek());closeSheet();render();if(currentWeek()<1||currentWeek()>state.totalWeeks)notify('当前日期不在本学期范围内');}
-    else if(act==='open-school'){if(window.App)App.openImporter();else notify('请在安卓 App 中打开教务系统');}
+    else if(act==='open-school'){window.open(S.SCHOOL_URL,'_blank','noopener,noreferrer');}
     else if(act==='semester')openSemester();
     else if(act==='contact')sheet('微信联系','<div class="contact-card"><img class="contact-qr-large" src="wechat-contact.jpg" alt="微信联系二维码"><p class="help">可截图后，在微信“扫一扫”中从相册识别。</p></div>','','contact');
     else if(act==='save-semester'){
