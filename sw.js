@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='light-timetable-web-626070d3ca81a649';
+const CACHE='light-timetable-web-4d6a0efb7168e53a';
 const FILES=["app.css","app.js","core.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","paste-import.js","pdf-import.js","shortcut-import.js","web.css","web.js","wechat-contact.jpg"];
 const urls=FILES.map(file=>new URL(file,self.registration.scope).href);
 const indexURL=new URL('index.html',self.registration.scope).href;
