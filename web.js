@@ -36,7 +36,7 @@ renderImportPage=function(){
 };
 const originalSettings=renderSettings;
 renderSettings=function(){
-  return originalSettings().replace('0.1.2 试用版','1.2 免费网页版').replace('查看课表无需联网。','离线资源准备完成后，查看课表无需联网。')
+  return originalSettings().replace('0.1.2 试用版','1.2.1 免费网页版').replace('查看课表无需联网。','离线资源准备完成后，查看课表无需联网。')
     .replace('<section class="card contact-card">',`<section class="card"><h3>主屏幕与离线使用</h3><button class="secondary full" data-web="install">查看添加方法</button>${offlineNote()}<p>课表仅保存在此设备。请勿清除轻课表的网站数据；Safari 与主屏幕入口的数据可能相互独立，请固定使用同一入口。</p><button class="small-link" data-web="retry-offline">重新检查离线资源</button></section><section class="card"><h3>版本与更新</h3>${updatePanel()}</section><section class="card contact-card">`);
 };
 function installGuide(){
