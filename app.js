@@ -44,12 +44,6 @@ function render() {
   $('app').innerHTML='<div class="page">'+body+'</div>'+nav();
   if(readError) notify(readError);
 }
-function roomLabel(location) {
-  const text=String(location||'').replace(/[（(]\s*\d+\s*人[）)]/g,'').trim();
-  const rooms=[...text.matchAll(/\b(T\d+)\s*[-－—]\s*([A-Z]\d{3,4})\b/gi)];
-  if(rooms.length===1&&!/[、,，/]|或/.test(text))return '<span class="room-building">'+esc(rooms[0][1])+'</span><span class="room-number">'+esc(rooms[0][2])+'</span>';
-  return '<span class="room-text">'+esc(text||'地点待补充')+'</span>';
-}
 function renderSchedule() {
   const count=S.activeCourses(state.courses,week,state.semesterStart).length;
   const start=state.semesterStart || S.mondayOf(S.todayISO());
@@ -90,7 +84,7 @@ function renderSchedule() {
       const a=Math.max(cluster.start,group.start), b=Math.min(cluster.end,group.end);
       if(a>b) continue;
       const c=cluster.courses[0], conflict=cluster.courses.length>1;
-      html+=`<button class="course ${conflict?'conflict':'p'+(parseInt(S.hash(c.name),36)%6)} ${a===b?'single':''}" style="grid-column:${day+1};grid-row:${positions[a]} / ${positions[b]+1}" data-act="${conflict?'conflict':'detail'}" data-id="${esc(c.id)}" data-day="${day}" data-start="${cluster.start}" aria-label="${esc(days[day-1]+' '+c.start+'至'+c.end+'节 '+cluster.courses.map(x=>x.name+' '+(x.location||'地点待补充')).join('、'))}">${conflict?`<span class="conflict-count">${cluster.courses.length} 门重叠</span>`:''}<span class="course-name">${esc(conflict?cluster.courses.map(x=>x.name).join(' / '):c.name)}</span><span class="course-room" title="${esc(conflict?'点按查看全部':c.location||'地点待补充')}">${conflict?'<span class="room-text">点按查看全部</span>':roomLabel(c.location)}</span></button>`;
+      html+=`<button class="course ${conflict?'conflict':'p'+(parseInt(S.hash(c.name),36)%6)} ${a===b?'single':''}" style="grid-column:${day+1};grid-row:${positions[a]} / ${positions[b]+1}" data-act="${conflict?'conflict':'detail'}" data-id="${esc(c.id)}" data-day="${day}" data-start="${cluster.start}" aria-label="${esc(days[day-1]+' '+c.start+'至'+c.end+'节 '+cluster.courses.map(x=>x.name).join('、'))}">${conflict?`<span class="conflict-count">${cluster.courses.length} 门重叠</span>`:''}<span class="course-name">${esc(conflict?cluster.courses.map(x=>x.name).join(' / '):c.name)}</span><span class="course-room">${conflict?'点按查看全部':esc(c.location||'地点待补充')}</span></button>`;
     }
   }
   html+='</div></section>';

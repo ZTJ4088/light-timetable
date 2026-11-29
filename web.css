@@ -4,15 +4,8 @@ body{padding-top:env(safe-area-inset-top)}
 input,select,textarea{font-size:16px}
 textarea{display:block;width:100%;min-height:120px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:inherit;resize:vertical;background:white;color:var(--ink)}
 .card p,.help,.empty-card p{font-size:14px}
-.subtitle,.week-caption,.day-name,.time-label,.course-room,.nav button,.section-title,.setting-button span,.course-item small,.gap-row,.small-link,.form-field>span,.chip-row button{font-size:12px}
-.day-date,.course-name,.time-label b,.setting-button b,.step b,.primary,.secondary,.danger{font-size:14px}
-.course{padding:6px 3px;gap:6px;border:1px solid #ffffff70;box-shadow:none}
-.course .course-name{font-size:15px;font-weight:800;line-height:1.3;flex-shrink:1;min-height:0;-webkit-line-clamp:7}
-.course.single .course-name{-webkit-line-clamp:3}
-.course .course-room{display:block;flex-shrink:0;width:100%;margin-top:auto;padding:4px 1px;border-radius:5px;background:#ffffffa6;font-size:13px;font-weight:750;line-height:1.2;opacity:1;text-align:center;-webkit-line-clamp:unset;word-break:normal;overflow-wrap:anywhere}
-.room-building,.room-number{display:block}.room-number{font-weight:800}.room-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.course.p0{color:#49316e}.course.p1{color:#255d49}.course.p2{color:#754523}.course.p3{color:#2e527e}.course.p4{color:#753654}.course.p5{color:#61531f}
-.day-head{grid-template-columns:43px repeat(7,minmax(0,1fr))}.schedule-grid{grid-template-columns:43px repeat(7,minmax(0,1fr))}
+.subtitle,.nav button,.section-title,.setting-button span,.course-item small,.gap-row,.small-link,.form-field>span,.chip-row button{font-size:12px}
+.setting-button b,.step b,.primary,.secondary,.danger{font-size:14px}
 .primary,.secondary{white-space:normal;text-decoration:none;text-align:center}
 .web-banner{max-width:720px;margin:0 auto 14px;padding:0 18px}
 .web-banner>div{background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;justify-content:space-between}
@@ -26,6 +19,4 @@ textarea{display:block;width:100%;min-height:120px;padding:12px;border:1px solid
 .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .import-details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .import-details summary{cursor:pointer;color:var(--accent);font-weight:600;padding:8px 0;font-size:14px}
-@media(min-width:650px){.day-head,.schedule-grid{grid-template-columns:52px repeat(7,minmax(0,1fr))}}
-
 .pdf-picker{cursor:pointer}.pdf-picker[aria-disabled="true"]{opacity:.5;pointer-events:none}.pdf-picker:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
